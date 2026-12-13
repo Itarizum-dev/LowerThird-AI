@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>会議の余白</title>
+    <link rel="stylesheet" href="overlay.css" />
+    <link rel="stylesheet" href="speech-bubbles.css" />
+  </head>
+  <body>
+    <nav class="utility-controls" aria-label="表示操作">
+      <button class="hit" id="toggle" type="button" aria-expanded="false" aria-controls="minutes">議事録</button>
+      <button class="hit" id="screen" type="button" title="次のディスプレイへ移動">画面切り替え</button>
+      <button class="hit" id="pause" type="button" aria-pressed="false">一時停止</button>
+      <button class="hit" id="toggle-bubbles" type="button" aria-pressed="true">コメントを隠す</button>
+      <button class="hit" id="summarize" type="button" aria-controls="summary" aria-expanded="false">まとめ</button>
+      <button class="hit" id="toggle-conversation" type="button" aria-controls="conversation" aria-expanded="false">会話</button>
+      <button class="hit" id="quit" type="button" aria-label="終了" title="終了">×</button>
+    </nav>
+    <main id="bubble-stage" aria-label="AIのコメント" aria-live="polite" aria-atomic="true"></main>
+    <section id="minutes" class="hit" hidden aria-label="議事録">
+      <div class="heading">
+        <h1>議事録</h1>
+        <button id="close">閉じる</button>
+      </div>
+      <p id="notice">デモ · 反応はこの画面のみ</p>
+      <div id="minutes-tabs" role="tablist" aria-label="議事録の表示" hidden>
+        <button id="transcript-tab" role="tab" aria-selected="true" aria-controls="scroll" type="button">発話記録</button>
+        <button id="agenda-summary-tab" role="tab" aria-selected="false" aria-controls="agenda-summary" type="button">サマリー</button>
+      </div>
+      <div id="scroll" role="tabpanel" aria-labelledby="transcript-tab"><ol id="lines"></ol></div>
+      <div id="agenda-summary" role="tabpanel" aria-labelledby="agenda-summary-tab" hidden>
+        <p id="agenda-summary-text">サマリーはまだありません。</p>
+        <div id="agenda-summary-notes"></div>
+      </div>
+      <div id="minutes-resize" class="hit" role="separator" aria-label="議事録のサイズ変更" aria-orientation="horizontal" title="ドラッグして議事録のサイズを変更"></div>
+    </section>
+    <section id="summary" class="hit" role="dialog" aria-modal="true" aria-labelledby="summary-title" hidden>
+      <div class="summary-sheet">
+        <header class="summary-top">
+          <img class="summary-avatar" id="summary-badge" alt="" hidden />
+          <div class="summary-heading">
+            <span class="summary-context" id="summary-context">会議全体から</span>
+            <h1 id="summary-title">まとめ</h1>
+            <p id="summary-lead"></p>
+          </div>
+          <button id="summary-close" type="button" aria-label="まとめを閉じる"><span aria-hidden="true">×</span></button>
+        </header>
+        <div id="summary-loading" hidden>
+          <div class="summary-keywords" aria-hidden="true">
+            <div class="summary-lane" id="summary-lane-a"></div>
+            <div class="summary-lane reverse" id="summary-lane-b"></div>
+          </div>
+          <div class="summary-thinking">
+            <img class="summary-avatar" id="summary-character" alt="" />
+            <div class="summary-say">
+              <p id="summary-say">議論全体を読み込んでいます</p>
+              <span class="summary-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span id="summary-elapsed"></span>
+            </div>
+          </div>
+          <div class="summary-skeletons" aria-hidden="true"><div></div><div></div><div></div></div>
+        </div>
+        <p id="summary-status" role="status" aria-live="polite"></p>
+        <div id="summary-cards" aria-live="polite"></div>
+        <div class="summary-bottom"><button id="summary-translate" type="button" hidden>英訳</button><button id="summary-retry" type="button">もう一度まとめる</button></div>
+      </div>
+    </section>
+    <section id="conversation" class="hit" role="dialog" aria-labelledby="conversation-title" hidden>
+      <div class="conversation-top">
+        <div><span class="conversation-context">会議を踏まえて、一緒に考える</span><h1 id="conversation-title">AIと相談</h1></div>
+        <button id="conversation-close" type="button" aria-label="会話を閉じる">×</button>
+      </div>
+      <div id="conversation-log" role="log" aria-label="相談の履歴" aria-live="polite" aria-relevant="additions text">
+        <p id="conversation-empty">気になることを、話しかけてください。<br>「それを詳しく」と続けて相談できます。</p>
+      </div>
+      <div class="conversation-bottom">
+        <p id="conversation-status" role="status" aria-live="polite">押している間に話してください</p>
+        <button id="conversation-ptt" type="button" aria-pressed="false" aria-describedby="conversation-status">押して話す</button>
+        <p class="conversation-note">相談内容は議事録にも記録されます<span id="conversation-demo" hidden> · デモ（録音なし）</span></p>
+      </div>
+    </section>
+    <script src="speech-bubbles.js"></script>
+    <script src="overlay.js"></script>
+  </body>
+</html>

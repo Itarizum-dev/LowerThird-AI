@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "facilitator-ai"
+version = "0.1.0"
+description = "リアルタイム文字起こし＋AIファシリテーション配信枠オーバーレイ（macOS）"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+dependencies = [
+    "openai>=1.0.0,<3",
+    "httpx>=0.27,<1",
+    "python-dotenv>=1.0.0,<2",
+    "requests>=2.31.0,<3",
+    "sounddevice>=0.4.6,<0.6",
+    "numpy>=1.24.0,<3",
+    "onnxruntime>=1.20,<2",  # Silero VADをCPUで実行（PyTorch不要）
+    "websocket-client>=1.7.0,<2",
+    "PySide6>=6.6",          # 配信枠オーバーレイUI (Qt + QtWebEngine)
+]
+
+[project.scripts]
+lowerthird-ai = "facilitator.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/Itarizum-dev/LowerThird-AI"
+
+[dependency-groups]
+dev = ["pytest>=7"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["facilitator"]
+
+[tool.hatch.build.targets.wheel.force-include]
+".env.example" = "facilitator/resources/.env.example"
+"agenda-sample.txt" = "facilitator/resources/agenda-sample.txt"
+"docker-compose.yml" = "facilitator/resources/docker-compose.yml"
+"THIRD_PARTY_NOTICES.md" = "facilitator/resources/THIRD_PARTY_NOTICES.md"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/facilitator", "/tests", "/deploy/voicevox/docker-compose.yml",
+    "/docs/configuration.md", "/docs/development.md", "/docs/operations.md",
+    "/docs/images/overlay.png", "/docs/images/transcript.png", "/docs/images/summary.png",
+    "/.env.example", "/README.md", "/AGENTS.md", "/GLOSSARY.md",
+    "/LICENSE", "/THIRD_PARTY_NOTICES.md", "/agenda-sample.txt", "/docker-compose.yml",
+    "/setup.sh", "/start.sh", "/requirements.txt", "/uv.lock",
+]
+
+[tool.uv]
+required-environments = ["sys_platform == 'darwin' and platform_machine == 'x86_64'", "sys_platform == 'darwin' and platform_machine == 'arm64'"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

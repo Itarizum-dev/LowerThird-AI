@@ -1,0 +1,188 @@
+#bubble-stage {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(28px, 5vh, 58px);
+  z-index: 5;
+  width: min(1480px, calc(100vw - 48px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.lower-third {
+  --persona-color: #087ca9;
+  --persona-ink: #15516c;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-height: 110px;
+  padding: 25px 62px 31px 246px;
+  color: #162d39;
+  color-scheme: light;
+  cursor: grab;
+  touch-action: none;
+}
+.lower-third:active { cursor: grabbing; }
+.lower-third[data-persona="affirmative"] { --persona-color: #ba512d; --persona-ink: #9a4226; }
+.lower-third[data-persona="skeptic"] { --persona-color: #34649d; --persona-ink: #315b8e; }
+.lower-third[data-persona="neutral"] { --persona-color: #4b735a; --persona-ink: #426a51; }
+.lower-third[data-persona="wild"] { --persona-color: #7c469b; --persona-ink: #75408f; }
+.lower-third[data-persona="genius"] { --persona-color: #996615; --persona-ink: #82570f; }
+.lower-third::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 36px 26% 0 0;
+  background: #152b37;
+  clip-path: polygon(48px 0, 100% 0, calc(100% - 24px) 100%, 0 100%);
+  transform-origin: left;
+  animation: lower-third-panel .55s .2s cubic-bezier(.16,1,.3,1) both;
+}
+.lower-third::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 16px 0 18px 12px;
+  background: linear-gradient(110deg, #e4edf1, #fff 30%, #f9fcfd);
+  clip-path: polygon(48px 0, 100% 0, calc(100% - 48px) 100%, 0 100%);
+  transform-origin: left;
+  animation: lower-third-panel .65s cubic-bezier(.16,1,.3,1) both;
+}
+.lower-third-identity {
+  position: absolute;
+  top: 0;
+  bottom: 12px;
+  left: 0;
+  width: 232px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 42px 8px 42px;
+  color: white;
+  background: linear-gradient(0deg, #0002 0 12px, transparent 12px), var(--persona-color);
+  clip-path: polygon(48px 0, 100% 0, calc(100% - 48px) 100%, 0 100%);
+  animation: lower-third-identity .55s .16s cubic-bezier(.16,1,.3,1) both;
+}
+.lower-third-monogram {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  font-size: 19px;
+  font-weight: 800;
+}
+.lower-third-name {
+  overflow: hidden;
+  animation: lower-third-copy .4s .4s ease-out both;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lower-third-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.lower-third-body .lower-third-comment { flex: none; }
+.lower-third-en {
+  margin: 2px 16px 0 6px;
+  font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  font-size: clamp(11px, 1vw, 14px);
+  line-height: 1.35;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--persona-ink);
+  /* 日本語コメントと同じ登場アニメーション・タイミング */
+  animation: lower-third-copy .4s .48s ease-out both;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.lower-third-en.late { animation-delay: 0s; }
+.lower-third-comment {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px 0 6px;
+  font-size: clamp(16px, 1.55vw, 22px);
+  line-height: 1.45;
+  font-weight: 700;
+  animation: lower-third-copy .4s .48s ease-out both;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.lower-third-like {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 68px;
+  padding: 4px 6px;
+  color: var(--persona-ink);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid #a9c6d4;
+  font-size: 11px;
+  font-weight: 700;
+  animation: lower-third-copy .4s .56s ease-out both;
+}
+.lower-third-like svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lower-third-like[aria-pressed="true"] { color: #e85171; }
+.lower-third-like[aria-pressed="true"] svg { fill: currentColor; }
+.lower-third.waiting { color: #587581; }
+.lower-third.waiting .lower-third-identity { background: #466571; }
+.lower-third.waiting .lower-third-comment { font-size: 16px; font-weight: 500; }
+.lower-third.leaving { animation: lower-third-exit .35s ease-in both; }
+/* Animate the layers inside a stable hit rectangle so Qt's window mask stays aligned. */
+@keyframes lower-third-panel {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes lower-third-identity {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes lower-third-copy {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes lower-third-exit {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(42px); }
+}
+@media (max-width: 700px) {
+  #bubble-stage { width: calc(100vw - 20px); bottom: 12px; }
+  .lower-third { min-height: 138px; padding: 52px 28px 30px; }
+  .lower-third::after { inset: 16px 0 14px 4px; clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%); }
+  .lower-third::before { right: 16%; clip-path: polygon(24px 0, 100% 0, calc(100% - 18px) 100%, 0 100%); }
+  .lower-third-identity { bottom: auto; height: 42px; width: 164px; padding: 5px 26px; gap: 8px; clip-path: polygon(24px 0, 100% 0, calc(100% - 24px) 100%, 0 100%); background: var(--persona-color); }
+  .lower-third-monogram { width: 27px; height: 27px; font-size: 15px; }
+  .lower-third-name { font-size: 12px; }
+  .lower-third-comment { font-size: 16px; padding: 0 8px 0 0; -webkit-line-clamp: 3; }
+  .lower-third-like { width: 46px; font-size: 10px; }
+  .lower-third-like svg { width: 19px; height: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lower-third, .lower-third::before, .lower-third::after,
+  .lower-third-identity, .lower-third-name, .lower-third-comment, .lower-third-en,
+  .lower-third-like { animation: none !important; }
+}

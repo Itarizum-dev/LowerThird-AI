@@ -1,0 +1,51 @@
+# Qt、マイク、キー入力はホストで実行。Composeはローカルの音声サービスを管理。
+x-reazonspeech-build: &reazonspeech-build
+  context: ${REAZONSPEECH_CONTEXT:-https://github.com/Itarizum-dev/reazonspeech-live.git#de4e5c7bdcbe5b964ab5e2f5e3756ab6956cec66}
+
+services:
+  model-download:
+    build: *reazonspeech-build
+    command: ["python", "-m", "reazonspeech_server.download_models"]
+    environment:
+      MODEL_PRECISION: ${REAZONSPEECH_MODEL_PRECISION:-int8}
+      HF_HUB_DISABLE_XET: "1"
+    volumes:
+      - reazonspeech-models:/models
+    restart: "no"
+
+  reazonspeech-server:
+    build: *reazonspeech-build
+    depends_on:
+      model-download:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${STT_PORT:-${WHISPER_LIVE_PORT:-9090}}:9090"
+    environment:
+      MODEL_PRECISION: ${REAZONSPEECH_MODEL_PRECISION:-int8}
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - reazonspeech-models:/models:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9090/health', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 5m
+    restart: unless-stopped
+
+  voicevox-engine:
+    image: voicevox/voicevox_engine:cpu-ubuntu20.04-latest
+    profiles: [tts]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:50021:50021"
+    # voicevoxイメージにはcurlが無いためwgetで確認する
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:50021/speakers"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  reazonspeech-models:

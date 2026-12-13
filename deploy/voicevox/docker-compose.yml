@@ -1,0 +1,25 @@
+# VoiceVox Engine server-side compose.
+#
+# Offline/deployed-image flow:
+#   1. docker save voicevox/voicevox_engine:cpu-ubuntu20.04-latest -o voicevox_engine.tar
+#   2. Copy this directory and voicevox_engine.tar to the server.
+#   3. docker load -i voicevox_engine.tar
+#   4. docker compose up -d
+#
+# If the server can pull images directly, remove `pull_policy: never`.
+# When publishing through Traefik at /voicevox, configure Traefik to strip
+# the /voicevox prefix before forwarding to this service.
+services:
+  voicevox-engine:
+    image: voicevox/voicevox_engine:cpu-ubuntu20.04-latest
+    pull_policy: never
+    container_name: voicevox-engine
+    restart: unless-stopped
+    ports:
+      - "50021:50021"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:50021/speakers"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s

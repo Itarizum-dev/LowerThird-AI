@@ -1,0 +1,36 @@
+# 環境設定（内部IP・接続情報を含むためコミットしない。.env.example のみ追跡）
+.env
+.env_example
+
+# 個人のアジェンダ（社内の議題名などを含むためコミットしない。テンプレは agenda-sample.txt を追跡）
+agenda.txt
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+dist/
+
+# 構成図の画像確認用出力
+/docs/architecture/*.visual-check.*
+
+# 会議データ（文字起こし・要約など。社内内容のためコミットしない）
+data/
+
+# キャラクター画像（ライセンス物のためリポジトリに含めない。各自ローカルの assets/character/ に配置）
+assets/*
+!assets/character/
+assets/character/*
+!assets/character/.gitkeep
+
+# docker secrets（LiteLLMのmaster key等。各自ローカルで作成しコミットしない）
+secrets/*
+!secrets/.gitkeep
+
+# 自己署名証明書等（コミットしない）
+certs/*
+!certs/.gitkeep
